@@ -35,7 +35,7 @@ Page/UI texts and code comments are English. Japanese copies (Japanese comments 
 
 ## Prerequisites
 
-- A Supabase project. I ran everything on a Pro project (Micro compute); at this size nothing goes past what Pro includes (see Cost). It should also work on the Free plan (500 MB database), but I did not try it there: the staging copy, the typed tables and the WAL of a few reloads add up quickly.
+- A Supabase project. I ran everything on a Pro project (Micro compute); at this size nothing goes past what Pro includes (see Cost). It should also work on the Free plan (500 MB database), but I did not try it there: the staging copy and the typed tables add up quickly.
 - Node.js 18+ (the two scripts use only built-in modules; no `npm install`).
 - psql (I used 16). The connection goes through the **Session pooler** (Connect -> Session pooler in the dashboard): user `mig_import.<PROJECT_REF>`, port 5432. The direct connection is IPv6 only unless you add the IPv4 add-on.
 - For the app: two demo users created in **Authentication -> Users -> Add user -> Create new user** ("Auto confirm user" on): `demo-mig-staff@example.com` and `demo-mig-viewer@example.com`. Keep the passwords to yourself.
@@ -79,9 +79,9 @@ Prices from the Supabase pricing page and docs on 2026-12-11; check them again b
 | Egress (downloads) | 250 GB uncached + 250 GB cached | $0.09 / GB uncached | 5 GB + 5 GB |
 | Compute | Micro is covered by the plan's compute credit | Micro $0.01344 / hour | Nano |
 
-- Measured in my run: the database peaked at about 390 MB (staging 131 MB + trial table 130 MB + typed tables), and was 50 MB after `11-free-staging.sql`. The disk panel showed **1.37 GB used of 2 GB, mostly WAL** after three loads and rollbacks. All inside what Pro includes: no extra charge.
+- Measured in my run: the database peaked at about 390 MB (staging 131 MB + trial table 130 MB + typed tables), and was 50 MB after `11-free-staging.sql`. The disk panel showed **1.37 GB used of 2 GB, mostly WAL (about 0.9 GB)** after three loads and rollbacks. This project had `min_wal_size` 1 GB and `max_wal_size` 4 GB. All inside what Pro includes: no extra charge.
 - The upload direction (`\copy` from your machine) is not listed as billed on the pricing page I read; only egress is. I did not check an invoice line for it.
-- The disk grows by itself at 90 % use and does not shrink. Plan the free space for data + WAL of every reload, not data only.
+- The disk grows by itself at 90 % use and does not shrink. Plan the free space for data + staging + WAL (1 to 4 GB with these settings), not data only.
 - The app makes about six data API calls when it opens, no polling. A rollback is one function call that deletes the whole batch.
 - PITR (point-in-time recovery) is a paid add-on; this demo does not need it, because the way back is by batch.
 
