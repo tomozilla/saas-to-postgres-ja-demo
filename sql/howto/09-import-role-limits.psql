@@ -1,0 +1,7 @@
+-- What the import role can NOT do (every statement should fail). Run as mig_import.
+\set ON_ERROR_STOP off
+select count(*) from public.customers;
+delete from public.activities where batch_id = 2;
+select * from public.mig_rollback(2, 'crm-2026-12-11-b', 0);
+select count(*) from auth.users;
+create table public.should_not_exist (id int);

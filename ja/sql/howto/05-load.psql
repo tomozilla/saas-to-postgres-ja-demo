@@ -1,0 +1,11 @@
+-- ステージングの行を型付きのテーブルに、1 回のトランザクションで、バッチ "crm-<date>" として取り込む。
+-- 取り込み用のロールで、export/ が入っているフォルダから psql で実行する。
+-- 別のバッチ名にするとき: psql ... -v batch=crm-2026-12-11-b -f sql/howto/05-load.psql
+\set ON_ERROR_STOP on
+\timing on
+\set manifest `cat export/manifest.json`
+\if :{?batch}
+\else
+  \set batch crm-2026-12-11
+\endif
+select * from public.mig_load(:'batch', :'manifest'::jsonb);

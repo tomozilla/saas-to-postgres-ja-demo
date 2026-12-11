@@ -1,0 +1,23 @@
+-- ステージングのテーブルを manifest.json（ファイルから数えた数字）と比べる。
+-- 取り込み用のロールで、export/ が入っているフォルダから psql で実行する（手順 03 と同じ）。
+\set ON_ERROR_STOP on
+\set manifest `cat export/manifest.json`
+with m as (select :'manifest'::jsonb as j),
+c as (select count(*) n, count(distinct id) ids, max(updated_at) latest from mig_staging.raw_customers),
+a as (select count(*) n, count(distinct id) ids, sum(nullif(amount, '')::bigint) amount, max(updated_at) latest from mig_staging.raw_activities)
+select 'customers: rows' as check, (j->'files'->0->>'records') as in_file, c.n::text as in_staging,
+       (j->'files'->0->>'records')::bigint = c.n as ok from m, c
+union all select 'customers: distinct ids', j->'files'->0->>'distinct_ids', c.ids::text, (j->'files'->0->>'distinct_ids')::bigint = c.ids from m, c
+union all select 'customers: latest updated_at', j->'files'->0->>'latest_updated_at', c.latest, j->'files'->0->>'latest_updated_at' = c.latest from m, c
+union all select 'activities: rows', j->'files'->1->>'records', a.n::text, (j->'files'->1->>'records')::bigint = a.n from m, a
+union all select 'activities: distinct ids', j->'files'->1->>'distinct_ids', a.ids::text, (j->'files'->1->>'distinct_ids')::bigint = a.ids from m, a
+union all select 'activities: sum of amount', j->'files'->1->>'sum_amount', a.amount::text, (j->'files'->1->>'sum_amount')::bigint = a.amount from m, a
+union all select 'activities: latest updated_at', j->'files'->1->>'latest_updated_at', a.latest, j->'files'->1->>'latest_updated_at' = a.latest from m, a;
+
+-- ファイルの件数だけでは分からないこと:
+select 'activities without a customer' as problem, count(*) as rows from mig_staging.raw_activities r
+  where not exists (select 1 from mig_staging.raw_customers c where c.id = r.customer_id)
+union all select 'dates not in YYYY/MM/DD HH:MM', count(*) from mig_staging.raw_activities
+  where occurred_at !~ '^\d{4}/\d{2}/\d{2} \d{2}:\d{2}$' or updated_at !~ '^\d{4}/\d{2}/\d{2} \d{2}:\d{2}$'
+union all select 'amount not a whole number', count(*) from mig_staging.raw_activities where amount <> '' and amount !~ '^\d+$'
+union all select 'customer status not active/inactive', count(*) from mig_staging.raw_customers where status not in ('active', 'inactive');

@@ -1,0 +1,19 @@
+# secrets and local config — never commit these
+.env
+.env.*
+!.env.example
+config.js
+*.pem
+*.key
+secrets*
+# tooling / OS noise
+node_modules/
+__pycache__/
+.DS_Store
+.vscode/
+.idea/
+*.log
+supabase/.temp/
+supabase/.branches/
+# generated sample export (114 MB): make it with scripts/01-make-sample-export.mjs
+export/

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cutover board</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <!-- supabase-js from a CDN (pinned version) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Cutover board (sample)</h1>
+      <p class="sub">Check the data exported from the old system (SaaS) against the data in the new database, and roll an import back if you need to.</p>
+      <div id="who" hidden><span id="who-text"></span> <button id="logout" class="link">Sign out</button></div>
+    </header>
+
+    <section id="login" class="card">
+      <h2>Sign in</h2>
+      <form id="login-form">
+        <label>Email <input id="email" type="email" autocomplete="username" required></label>
+        <label>Password <input id="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">Sign in</button>
+      </form>
+      <p class="hint">For the staff demo user only. This page runs on the publishable key; who can do what is decided by the RLS policies and the checks inside the database functions.</p>
+    </section>
+
+    <section id="board" hidden>
+      <div class="card">
+        <h2>1. Imports (batches)</h2>
+        <div id="batches"></div>
+      </div>
+      <div class="card">
+        <h2>2. Old system vs new database</h2>
+        <p class="hint" id="cmp-hint"></p>
+        <div id="compare"></div>
+      </div>
+      <div class="card">
+        <h2>3. Rows edited in the new database after the move</h2>
+        <p class="hint" id="edit-hint"></p>
+        <div class="row">
+          <label>Customer ID <input id="cust-id" type="text" placeholder="e.g. C00042" size="10"></label>
+          <button id="cust-load" class="secondary">Load</button>
+        </div>
+        <form id="cust-form" hidden>
+          <div class="row">
+            <label>Company <input id="cust-company" type="text" size="28" readonly></label>
+            <label>Owner <input id="cust-owner" type="text" size="14"></label>
+            <label>Status <select id="cust-status"><option value="active">active</option><option value="inactive">inactive</option></select></label>
+            <button type="submit">Save</button>
+          </div>
+        </form>
+        <div class="toolbar"><span id="edit-count"></span><button id="edit-csv" class="secondary">Export CSV</button></div>
+        <div id="edited"></div>
+      </div>
+      <div class="card danger">
+        <h2>4. Rollback</h2>
+        <p class="hint" id="rb-hint"></p>
+        <ul class="facts" id="rb-facts"></ul>
+        <div class="row">
+          <label>Type the batch name to confirm <input id="rb-name" type="text" size="24" autocomplete="off"></label>
+          <button id="rb-go" class="danger-btn">Roll back this batch</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>移行チェックボード</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <!-- supabase-js をCDNから読み込み（バージョン固定） -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>移行チェックボード（サンプル）</h1>
+      <p class="sub">旧システム（SaaS）から書き出したデータと、新しいデータベースに入ったデータを並べて確かめ、必要なら取り込みを切り戻します。</p>
+      <div id="who" hidden><span id="who-text"></span> <button id="logout" class="link">ログアウト</button></div>
+    </header>
+
+    <section id="login" class="card">
+      <h2>ログイン</h2>
+      <form id="login-form">
+        <label>メールアドレス <input id="email" type="email" autocomplete="username" required></label>
+        <label>パスワード <input id="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit">ログイン</button>
+      </form>
+      <p class="hint">デモ用のスタッフユーザー専用です。このページは公開用キー（publishable key）で動き、誰が何をできるかはデータベースのRLSポリシーと関数のチェックで決まります。</p>
+    </section>
+
+    <section id="board" hidden>
+      <div class="card">
+        <h2>1. 取り込み（バッチ）</h2>
+        <div id="batches"></div>
+      </div>
+      <div class="card">
+        <h2>2. 旧システムと新しいデータベース</h2>
+        <p class="hint" id="cmp-hint"></p>
+        <div id="compare"></div>
+      </div>
+      <div class="card">
+        <h2>3. 移行後に新しいデータベースで直した行</h2>
+        <p class="hint" id="edit-hint"></p>
+        <div class="row">
+          <label>顧客ID <input id="cust-id" type="text" placeholder="例: C00042" size="10"></label>
+          <button id="cust-load" class="secondary">読み込む</button>
+        </div>
+        <form id="cust-form" hidden>
+          <div class="row">
+            <label>会社名 <input id="cust-company" type="text" size="28" readonly></label>
+            <label>担当者 <input id="cust-owner" type="text" size="14"></label>
+            <label>状態 <select id="cust-status"><option value="active">active</option><option value="inactive">inactive</option></select></label>
+            <button type="submit">保存</button>
+          </div>
+        </form>
+        <div class="toolbar"><span id="edit-count"></span><button id="edit-csv" class="secondary">CSVで書き出す</button></div>
+        <div id="edited"></div>
+      </div>
+      <div class="card danger">
+        <h2>4. 切り戻し</h2>
+        <p class="hint" id="rb-hint"></p>
+        <ul class="facts" id="rb-facts"></ul>
+        <div class="row">
+          <label>確認のためバッチ名を入力 <input id="rb-name" type="text" size="24" autocomplete="off"></label>
+          <button id="rb-go" class="danger-btn">このバッチを切り戻す</button>
+        </div>
+      </div>
+    </section>
+
+    <div id="status" role="status" aria-live="polite"></div>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

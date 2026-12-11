@@ -1,0 +1,11 @@
+-- Load the staged rows into the typed tables, in one transaction, as batch "crm-<date>".
+-- Run with psql as the import role, from the folder that contains export/.
+-- Another batch name: psql ... -v batch=crm-2026-12-11-b -f sql/howto/05-load.psql
+\set ON_ERROR_STOP on
+\timing on
+\set manifest `cat export/manifest.json`
+\if :{?batch}
+\else
+  \set batch crm-2026-12-11
+\endif
+select * from public.mig_load(:'batch', :'manifest'::jsonb);
