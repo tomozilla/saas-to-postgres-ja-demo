@@ -75,14 +75,15 @@ Prices from the Supabase pricing page and docs on 2026-12-11; check them again b
 
 | Item | Included in Pro ($25/month and up) | Over that (Pro) | Free plan |
 |---|---|---|---|
-| Database disk | 8 GB | $0.125 / GB-month, billed on the **provisioned** size | 500 MB database, then read-only |
+| Database disk | 8 GB | $0.125 / GB-month, billed on the **provisioned** size | 500 MB database size quota, fixed 2 GB disk (read-only at 95 % disk use) |
 | Egress (downloads) | 250 GB uncached + 250 GB cached | $0.09 / GB uncached | 5 GB + 5 GB |
 | Compute | Micro is covered by the plan's compute credit | Micro $0.01344 / hour | Nano |
 
 - Measured in my run: the database peaked at about 390 MB (staging 131 MB + trial table 130 MB + typed tables), and was 50 MB after `11-free-staging.sql`. The disk panel showed **1.37 GB used of 2 GB, mostly WAL (about 0.9 GB)** after three loads and rollbacks. This project had `min_wal_size` 1 GB and `max_wal_size` 4 GB. All inside what Pro includes: no extra charge.
 - The upload direction (`\copy` from your machine) is not listed as billed on the pricing page I read; only egress is. I did not check an invoice line for it.
 - The disk grows by itself at 90 % use and does not shrink. Plan the free space for data + staging + WAL (1 to 4 GB with these settings), not data only.
-- The app makes about six data API calls when it opens, no polling. A rollback is one function call that deletes the whole batch.
+- The app makes eight data API calls when it opens, no polling. A rollback is one function call that deletes the whole batch.
+- Free plan and read-only mode: the docs page "Understanding Database and Disk Size" as I read it on 2026-12-11 says read-only mode comes from disk usage (95 % of the fixed 2 GB disk), not from the 500 MB quota. The docs search still returned an older wording of the same page (read-only above 500 MB of database size). I did not test either on a Free project.
 - PITR (point-in-time recovery) is a paid add-on; this demo does not need it, because the way back is by batch.
 
 ## Security notes
